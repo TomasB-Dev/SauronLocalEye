@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monitoreo de Routers</title>
+    <style>
+        :root {
+            --bg-color: #2d2e2e;
+            --card-bg: #ffffff;
+            --text-color: #333333;
+            --primary-color: #2563eb;
+            --accent-color: #10b981;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            margin-bottom: 30px;
+        }
+
+
+        #router-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            transition: transform 0.2s, box-shadow 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.15);
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background-color: var(--accent-color);
+        }
+
+        .card h3 {
+            margin-top: 0;
+            color: var(--primary-color);
+            font-size: 1.4rem;
+            border-bottom: 1px solid #e5e7eb;
+            padding-bottom: 10px;
+        }
+
+        .info-group {
+            display: flex;
+            justify-content: space-between;
+            margin: 10px 0;
+            font-size: 0.95rem;
+        }
+
+        .label {
+            font-weight: 600;
+            color: #6b7280;
+        }
+
+        .value {
+            font-weight: 500;
+        }
+
+        .distance-badge {
+            background-color: #eff6ff;
+            color: var(--primary-color);
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+
+        
+        .loading, .error {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-top: 50px;
+        }
+        .error { color: #ef4444; }
+    </style>
+</head>
+<body>
+
+    <h1>Dispositivos Detectados (RouterDistance)</h1>
+
+    <div id="router-container">
+        <div class="loading">Cargando datos de los routers...</div>
+    </div>
+
+    <script>
+        const API_URL = 'http://127.0.0.1:5000/RouterDistance';
+        const container = document.getElementById('router-container');
+
+        async function fetchRouters() {
+            try {
+                const response = await fetch(API_URL);
+                
+                if (!response.ok) {
+                    throw new Error('No se pudo conectar con la API');
+                }
+
+                const data = await response.json();
+                renderCards(data);
+
+            } catch (error) {
+                console.error('Error:', error);
+                container.innerHTML = `<div class="error">Error al cargar los datos. Asegurate de que la API esté corriendo en ${API_URL}</div>`;
+            }
+        }
+
+        function renderCards(routers) {
+            // Limpiamos el contenedor
+            container.innerHTML = '';
+
+            // Si el backend devuelve un objeto único en vez de un array, lo metemos en uno
+            const routerList = Array.isArray(routers) ? routers : [routers];
+
+            if (routerList.length === 0) {
+                container.innerHTML = '<div>No se encontraron routers activos.</div>';
+                return;
+            }
+
+        
+            routerList.forEach(router => {
+                const card = document.createElement('div');
+                card.className = 'card';
+
+                
+                const distanceFixed = parseFloat(router.distance).toFixed(2);
+
+                card.innerHTML = `
+                    <h3>${router.ssid || 'SSID Oculto'}</h3>
+                    <div class="info-group">
+                        <span class="label">BSSID:</span>
+                        <span class="value">${router.bssid}</span>
+                    </div>
+                    <div class="info-group">
+                        <span class="label">Canal:</span>
+                        <span class="value">${router.channel}</span>
+                    </div>
+                    <div class="info-group">
+                        <span class="label">Señal (RSSI):</span>
+                        <span class="value">${router.rssi} dBm</span>
+                    </div>
+                    <div class="info-group">
+                        <span class="label">Seguridad:</span>
+                        <span class="value">${router.security}</span>
+                    </div>
+                    <div class="info-group">
+                        <span class="label">Distancia aprox:</span>
+                        <span class="value distance-badge">${distanceFixed} m</span>
+                    </div>
+                    <div class="info-group" style="margin-top: 15px; font-size: 0.8rem; color: #9ca3af;">
+                        <span>Detectado: ${router.fecha_creacion}</span>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+       
+        fetchRouters();
+    </script>
+</body>
+</html>
