@@ -31,7 +31,7 @@ def frontRoutes(app):
             for row in rows
         ]
 
-        return jsonify([w.to_dict() for w in wifis])
+        return render_template("wifis.html", wifis=wifis)
     
 
     @app.route('/Wifis')
