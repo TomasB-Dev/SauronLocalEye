@@ -14,7 +14,7 @@ class Wifi():
     def calculate_distance(self):
         REFERENCE_SIGNAL = -22
         # es por 35 porque en interior se calcula x3 si fuera campo descubierto x2, dios sabe porque pero es asi , mas calibracion por paredes aprox
-        total_distance =  10 ** ((REFERENCE_SIGNAL - int(self.rssi)) / 35)
+        total_distance =  10 ** ((REFERENCE_SIGNAL - int(self.rssi)) / 39)
 
         return total_distance
     
