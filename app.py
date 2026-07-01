@@ -1,5 +1,6 @@
 from src.routes.WifiScan import WifiScan
 from src.routes.frontRoutes import frontRoutes
+from src.routes.MovementScan import movementScanRouter
 from flask import Flask
 import sqlite3
 db = sqlite3.connect("Eye.db")
@@ -20,7 +21,7 @@ db.commit()
 db.close()
 app = Flask(__name__)
 
-
+movementScanRouter(app)
 WifiScan(app)
 frontRoutes(app)
 if __name__ == "__main__":

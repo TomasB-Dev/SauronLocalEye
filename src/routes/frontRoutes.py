@@ -34,8 +34,4 @@ def frontRoutes(app):
         return render_template("wifis.html", wifis=wifis)
     
 
-    @app.route('/Wifis')
-
-    def WifiInfo():
-        return render_template("wifis.html")
     

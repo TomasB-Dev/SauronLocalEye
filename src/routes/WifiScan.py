@@ -23,3 +23,21 @@ VALUES (?, ?, ?, ?, ?)
         db.close()
 
         return "200"
+    @app.route('/WifiUpdate',methods=['POST'])
+    def updateWifis():
+        db = sqlite3.connect("Eye.db")
+        ssid = request.form['ssid']
+        rssi = request.form['rssi']
+        bssid = request.form['bssid']
+        channel = request.form['channel']
+        security = request.form['security']
+        cursor = db.cursor()
+        cursor.execute("""
+UPDATE wifi_scan
+SET rssi = ?, bssid = ?, channel = ?, security = ?,fecha_creacion = CURRENT_TIMESTAMP
+WHERE ssid = ?
+""", ( rssi, bssid, channel, security,ssid))
+
+        db.commit()
+        db.close()
+        return {"status": "ok"}
